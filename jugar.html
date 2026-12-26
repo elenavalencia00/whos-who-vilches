@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Quién es quién Vilches edition</title>
+  <link rel="stylesheet" href="estilo.css">
+  <script src="fotos.js"></script>
+</head>
+<body>
+  <main class="page game">
+    <section id="ronda">
+      <div class="bar">
+        <span class="who">Vilches edition</span>
+        <div class="clock"><span id="tiempo">1:30</span></div>
+        <span class="meta"><span id="puntosVivos">0</span> aciertos</span>
+      </div>
+      <div class="photo in" id="marco"><img id="foto" alt=""></div>
+      <h2 id="pregunta">¿Quién es?</h2>
+      <div class="answers" id="respuestas"></div>
+      <div class="after">
+        <p class="msg" id="mensaje"></p>
+      </div>
+    </section>
+    <div id="burst" class="burst" aria-hidden="true"></div>
+
+    <section id="final" class="hidden">
+      <p class="mark">Quién es quién Vilches edition</p>
+      <h1>Fin</h1>
+      <p class="score" id="puntos"></p>
+      <div class="links">
+        <a href="jugar.html">Volver a jugar</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    var SECONDS = 90;
+    var CHOICES = 4;
+    var NEXT_MS = 400;
+
+    var GENDER = {
+      'Abuela Margarita': 'f',
+      'Abueli': 'f',
+      'Abuelo': 'm',
+      'Angel': 'm',
+      'Cristina': 'f',
+      'Diego': 'm',
+      'Dieguito': 'm',
+      'Elena': 'f',
+      'Gaby': 'f',
+      'Julian': 'm',
+      'Lupe': 'f',
+      'Manolo': 'm',
+      'Manuel': 'm',
+      'Marga': 'f',
+      'Margarita': 'f',
+      'Marta': 'f',
+      'Maruja': 'f',
+      'Narciso': 'm',
+      'Olga': 'f',
+      'Primo Santi': 'm',
+      'Rosa': 'f',
+      'Tía Juli': 'f',
+      'Tio Diego': 'm',
+      'Tío Santi': 'm',
+      'Víctor': 'm'
+    };
+
+    var deck = [];
+    var shot = null;
+    var lastPerson = '';
+    var hits = 0;
+    var seen = 0;
+    var left = SECONDS;
+    var tick = null;
+    var locked = false;
+    var gameStart = 0;
+    var ended = false;
+    var nextTimer = null;
+
+    empezar();
+
+    function empezar() {
+      gameStart = Date.now();
+      left = SECONDS;
+      pintarTiempo();
+      clearInterval(tick);
+      tick = setInterval(function () {
+        left = Math.max(0, Math.ceil((SECONDS * 1000 - (Date.now() - gameStart)) / 1000));
+        pintarTiempo();
+        if (left <= 0) fin();
+      }, 100);
+      pregunta();
+    }
+
+    function pregunta() {
+      if (ended) return;
+      locked = false;
+      shot = siguienteFoto();
+      lastPerson = shot.person;
+      seen++;
+      var marco = document.getElementById('marco');
+      marco.classList.remove('in', 'win', 'lose');
+      void marco.offsetWidth;
+      marco.classList.add('in');
+      document.getElementById('foto').src = encodeURI(shot.src);
+      document.getElementById('foto').alt = 'Foto ' + seen;
+      document.getElementById('pregunta').textContent = '¿Quién es?';
+      document.getElementById('mensaje').textContent = '';
+      document.getElementById('mensaje').className = 'msg';
+      var opts = [shot.person].concat(
+        mezclar(nombresDelMismoGenero(shot.person)).slice(0, CHOICES - 1)
+      );
+      opts = mezclar(opts);
+      var box = document.getElementById('respuestas');
+      box.innerHTML = '';
+      opts.forEach(function (name) {
+        var b = document.createElement('button');
+        b.textContent = name;
+        b.onclick = function () { responder(name, b); };
+        box.appendChild(b);
+      });
+    }
+
+    function responder(name, btn) {
+      if (locked || ended) return;
+      locked = true;
+      var okName = shot.person;
+      var hit = name === okName;
+      if (hit) {
+        hits++;
+        pintarPuntos();
+      }
+      Array.prototype.forEach.call(document.getElementById('respuestas').children, function (b) {
+        b.disabled = true;
+        if (b.textContent === okName) b.classList.add('ok');
+        else if (b === btn) b.classList.add('no');
+      });
+      document.getElementById('marco').classList.add(hit ? 'win' : 'lose');
+      var msg = document.getElementById('mensaje');
+      msg.textContent = hit ? '¡Eso es!' : ('Era ' + okName);
+      msg.className = 'msg flash ' + (hit ? 'good' : 'bad');
+      estallar(hit ? '+' + hits : '×', hit ? 'win' : 'lose');
+      clearTimeout(nextTimer);
+      nextTimer = setTimeout(function () {
+        if (ended) return;
+        pregunta();
+      }, NEXT_MS);
+    }
+
+    function fin() {
+      if (ended) return;
+      ended = true;
+      locked = true;
+      clearInterval(tick);
+      clearTimeout(nextTimer);
+      document.getElementById('ronda').classList.add('hidden');
+      document.getElementById('final').classList.remove('hidden');
+      document.getElementById('puntos').textContent = hits + (hits === 1 ? ' acierto' : ' aciertos');
+    }
+
+    function pintarTiempo() {
+      var el = document.getElementById('tiempo');
+      var m = Math.floor(left / 60);
+      var s = left % 60;
+      el.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+      el.classList.toggle('urgent', left <= 10);
+    }
+
+    function pintarPuntos() {
+      document.getElementById('puntosVivos').textContent = hits;
+    }
+
+    function estallar(texto, tipo) {
+      var el = document.getElementById('burst');
+      el.textContent = texto;
+      el.className = 'burst on ' + tipo;
+      clearTimeout(estallar.t);
+      estallar.t = setTimeout(function () {
+        el.className = 'burst';
+      }, 900);
+    }
+
+    function nombresDelMismoGenero(person) {
+      var g = GENDER[person];
+      return PEOPLE.filter(function (n) {
+        return n !== person && GENDER[n] === g;
+      });
+    }
+
+    function mezclar(a) {
+      for (var n = a.length - 1; n > 0; n--) {
+        var j = Math.floor(Math.random() * (n + 1));
+        var t = a[n]; a[n] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+
+    function siguienteFoto() {
+      if (!deck.length) deck = mezclar(PHOTOS.slice());
+      var idx = 0;
+      if (lastPerson) {
+        for (var k = 0; k < deck.length; k++) {
+          if (deck[k].person !== lastPerson) { idx = k; break; }
+        }
+      }
+      return deck.splice(idx, 1)[0];
+    }
+
+  </script>
+</body>
+</html>
