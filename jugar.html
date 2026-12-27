@@ -37,7 +37,8 @@
   <script>
     var SECONDS = 90;
     var CHOICES = 4;
-    var NEXT_MS = 400;
+    var NEXT_OK_MS = 1400;
+    var NEXT_NO_MS = 1800;
 
     var GENDER = {
       'Abuela Margarita': 'f',
@@ -141,12 +142,12 @@
       var msg = document.getElementById('mensaje');
       msg.textContent = hit ? '¡Eso es!' : ('Era ' + okName);
       msg.className = 'msg flash ' + (hit ? 'good' : 'bad');
-      estallar(hit ? '+' + hits : '×', hit ? 'win' : 'lose');
+      estallar(hit ? '+1' : '×', hit ? 'win' : 'lose');
       clearTimeout(nextTimer);
       nextTimer = setTimeout(function () {
         if (ended) return;
         pregunta();
-      }, NEXT_MS);
+      }, hit ? NEXT_OK_MS : NEXT_NO_MS);
     }
 
     function fin() {
