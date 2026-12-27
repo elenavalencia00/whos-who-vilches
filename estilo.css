@@ -90,7 +90,6 @@ button.go:disabled {
   margin-bottom: 0.45rem;
   font-size: 0.9rem;
 }
-.bar .who { font-style: italic; }
 .bar .meta { color: #6f675c; text-align: right; }
 
 .clock {
