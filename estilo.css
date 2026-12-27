@@ -5,6 +5,7 @@ html, body {
   background: #f2eee6;
   color: #1a1714;
   font: 18px/1.45 Georgia, "Times New Roman", serif;
+  text-align: center;
 }
 a { color: inherit; }
 button, input {
@@ -17,13 +18,21 @@ button {
 
 .page {
   min-height: 100vh;
+  min-height: 100dvh;
   max-width: 28rem;
   margin: 0 auto;
-  padding: 18vh 1.5rem 3rem;
+  padding: 3rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   animation: enter 0.6s ease;
 }
 .page.game {
   padding: 0.7rem 1.25rem 1rem;
+  justify-content: flex-start;
+  align-items: stretch;
 }
 
 .mark {
@@ -31,12 +40,14 @@ button {
   font-size: 0.8rem;
   color: #6f675c;
   letter-spacing: 0.04em;
+  text-align: center;
 }
 h1 {
   margin: 0 0 1.5rem;
   font-size: 2rem;
   font-weight: 400;
   line-height: 1.2;
+  text-align: center;
 }
 
 input[type="text"] {
@@ -55,6 +66,8 @@ input[type="text"]:focus {
 
 .actions {
   margin-top: 2rem;
+  display: flex;
+  justify-content: center;
 }
 .actions button,
 .actions a,
@@ -134,6 +147,7 @@ h2 {
   margin: 0 0 0.45rem;
   font-size: 1.15rem;
   font-weight: 400;
+  text-align: center;
 }
 
 .answers {
@@ -142,7 +156,7 @@ h2 {
   gap: 0.35rem;
 }
 .answers button {
-  text-align: left;
+  text-align: center;
   background: transparent;
   border: 1px solid #1a1714;
   padding: 0.55rem 0.7rem;
@@ -172,7 +186,7 @@ h2 {
 .after {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 0.75rem;
   min-height: 2.4rem;
   margin-top: 0.45rem;
@@ -182,6 +196,7 @@ h2 {
   margin: 0;
   font-size: 1.05rem;
   flex: 1;
+  text-align: center;
 }
 .msg.flash { animation: rise 0.3s ease; }
 .msg.good { font-style: italic; }
@@ -205,12 +220,27 @@ h2 {
 .score {
   font-size: 2.4rem;
   margin: 0 0 1.5rem;
+  text-align: center;
   animation: pop 0.45s ease;
 }
+#ronda,
+#final {
+  width: 100%;
+}
+#final:not(.hidden) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100dvh - 1.4rem);
+  text-align: center;
+}
+
 .links {
   display: flex;
   gap: 1.25rem;
   flex-wrap: wrap;
+  justify-content: center;
 }
 .links a {
   text-decoration: none;
